@@ -471,7 +471,6 @@ static void fifoInternalRecvInterrupt() {
 	if (!processing && fifo_receive_queue.head != FIFO_BUFFER_TERMINATE) {
 
 		processing = 1;
-		REG_IME=1;
 
 		do {
 
@@ -499,11 +498,11 @@ static void fifoInternalRecvInterrupt() {
 					fifo_freeBlock(block);
 					REG_IME=1;
 					fifo_address_func[channel]( (void*)address, fifo_address_data[channel] );
+					REG_IME=0;
 				} else {
 					FIFO_BUFFER_DATA(block)=(u32)address;
 					fifo_queueBlock(&fifo_address_queue[channel],block,block);
 				}
-				REG_IME=1;
 
 			} else if(FIFO_IS_VALUE32(data)) {
 
@@ -525,11 +524,11 @@ static void fifoInternalRecvInterrupt() {
 					fifo_freeBlock(block);
 					REG_IME=1;
 					fifo_value32_func[channel]( value32, fifo_value32_data[channel] );
+					REG_IME=0;
 				} else {
 					FIFO_BUFFER_DATA(block)=value32;
 					fifo_queueBlock(&fifo_value32_queue[channel],block,block);
 				}
-				REG_IME=1;
 
 			} else if(FIFO_IS_DATA(data)) {
 
@@ -561,9 +560,9 @@ static void fifoInternalRecvInterrupt() {
 					block = fifo_data_queue[channel].head;
 					REG_IME=1;
 					fifo_datamsg_func[channel](n_bytes, fifo_datamsg_data[channel]);
+					REG_IME=0;
 					if (block == fifo_data_queue[channel].head) fifoGetDatamsg(channel,0,0);
 				}
-				REG_IME=1;
 
 			} else {
 
